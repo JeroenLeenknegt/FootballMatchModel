@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.DS_Store
+.env
+data/
+results/*.csv
+results/historie_clv_rapport.txt
