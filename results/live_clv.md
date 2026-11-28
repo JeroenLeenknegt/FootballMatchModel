@@ -9,14 +9,14 @@ Gemaakt met `clv_analysis.py`. Bedragen zijn bewust weggelaten; ROI staat in pro
 
 ## Totaal
 
-| groep | bets | met CLV | CLV gem. | CLV t | verslaat close | trefkans | gem. odd | ROI |
+| groep | bets | met CLV | CLV gem. | CLV t | beter dan close | trefkans | gem. odd | ROI |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | alle bets | 816 | 477 | −1,98% | −4,67 | 36,3% | 46,7% | 2,69 | +7,7% |
 | bets met CLV | 477 | 477 | −1,98% | −4,67 | 36,3% | 47,2% | 2,65 | +6,8% |
 
 ## Per markt
 
-| markt | bets | CLV gem. | CLV t | verslaat close | trefkans | gem. odd | ROI |
+| markt | bets | CLV gem. | CLV t | beter dan close | trefkans | gem. odd | ROI |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Thuis | 130 | −1,86% | −2,50 | 35,4% | 50,0% | 2,47 | +0,1% |
 | Gelijk | 77 | −2,12% | −2,89 | 32,5% | 37,7% | 4,18 | +51,1% |
@@ -26,7 +26,7 @@ Gemaakt met `clv_analysis.py`. Bedragen zijn bewust weggelaten; ROI staat in pro
 
 ## Per competitie
 
-| competitie | bets | CLV gem. | CLV t | verslaat close | ROI |
+| competitie | bets | CLV gem. | CLV t | beter dan close | ROI |
 |---|---:|---:|---:|---:|---:|
 | Bundesliga | 35 | +0,53% | 0,34 | 40,0% | +30,2% |
 | La Liga | 85 | +0,41% | 0,44 | 52,9% | −0,5% |
@@ -40,7 +40,7 @@ Gemaakt met `clv_analysis.py`. Bedragen zijn bewust weggelaten; ROI staat in pro
 
 Werkt de selectie, dan moet de CLV stijgen naarmate het model meer edge ziet.
 
-| model-edge | bets | CLV gem. | CLV t | verslaat close | ROI |
+| model-edge | bets | CLV gem. | CLV t | beter dan close | ROI |
 |---|---:|---:|---:|---:|---:|
 | < 0% | 5 | −0,39% | −0,16 | 40,0% | +181,5% |
 | 0–5% | 11 | +1,57% | 0,64 | 45,5% | +55,6% |
@@ -53,12 +53,12 @@ Werkt de selectie, dan moet de CLV stijgen naarmate het model meer edge ziet.
 
 1. **Positieve ROI, negatieve CLV.** Over deze periode was het rendement positief (+7,7%), maar de
    genomen odds lagen gemiddeld 2% onder de closing line, en dat is statistisch overtuigend (t = −4,7).
-   De closing line is over honderden bets een veel betere voorspeller van verwacht rendement dan de
-   gerealiseerde ROI. De conclusie is daarom dat de winst grotendeels variantie is, geen structurele edge.
-2. **Edge van het model is niet gelijk aan edge in de markt.** De CLV stijgt niet mee met de edge die
+   Over honderden bets voorspelt de CLV het verwachte rendement veel betrouwbaarder dan de
+   gerealiseerde ROI. De conclusie is daarom dat de winst grotendeels toeval is, geen structurele voorsprong op de markt.
+2. **Een hoge edge volgens het model is geen voorsprong op de markt.** De CLV stijgt niet mee met de edge die
    het model ziet. Een hoge "value" volgens het model betekent hier vooral dat het model afwijkt van
    de markt, niet dat de markt ernaast zit.
-3. **Waar het wel meevalt:** Over 2.5 zit precies op de closing line, en in de Bundesliga, La Liga en
+3. **Waar het model wel standhoudt:** Over 2.5 zit precies op de closing line, en in de Bundesliga, La Liga en
    Eredivisie is de CLV ongeveer neutraal. Under 2.5 en de Primeira Liga zijn duidelijk het zwakst:
    daar wordt de markt structureel beter ingeschat dan door het model.
 4. **Datakwaliteit:** 228 bets konden niet automatisch gekoppeld worden, omdat de wedstrijdnaam in de

@@ -22,8 +22,8 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 
 ## Hoe het model werkt
 
-1. **Teamsterkte met prior-blending.** Aan het begin van het seizoen zijn een paar wedstrijden ruis.
-   Daarom wordt de aanvals- en verdedigingssterkte van dit seizoen gemengd met de team-eigen cijfers
+1. **Teamsterkte met prior-blending (shrinkage).** Aan het begin van het seizoen zeggen een paar wedstrijden nog
+   weinig. Daarom wordt de aanvals- en verdedigingssterkte van dit seizoen gemengd met de team-eigen cijfers
    van de afgelopen drie seizoenen:
    `sterkte = (n · dit_seizoen + K · prior) / (n + K)` met K = 8, dus na 8 wedstrijden weegt dit
    seizoen 50%. Het **niveau** komt uit alle duels samen; het **thuis/uit-verschil** uit de prior,
@@ -41,7 +41,7 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 ## Hoe het getoetst wordt
 
 - **CLV (closing line value):** was de genomen odd beter dan de marge-vrije Pinnacle closing odd?
-  Over honderden bets is dit een veel betrouwbaardere maatstaf dan ROI, die door variantie domineert.
+  Over honderden bets is dit een veel betrouwbaardere maatstaf dan ROI, die sterk door toeval wordt bepaald.
 - **CLV per edge-klasse:** als het model echt iets ziet, moet de CLV stijgen met de edge.
 - **Log-loss tegen de markt:** is een 50/50-mix van model en closing line beter dan de closing line
   alleen? Alleen dan voegt het model informatie toe die de markt mist.
@@ -51,7 +51,7 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 
 **Live (816 bets, april – oktober 2026):** zie [`results/live_clv.md`](results/live_clv.md).
 Kort: de ROI was positief (+7,7%), maar de gemiddelde CLV was −2,0% (t = −4,7). De positieve ROI is
-dus vooral variantie, geen structurele edge. Over 2.5 en de Bundesliga, La Liga en Eredivisie zaten
+dus vooral toeval, geen structurele voorsprong op de markt. Over 2.5 en de Bundesliga, La Liga en Eredivisie zaten
 rond de closing line; Under 2.5 en de Primeira Liga waren duidelijk het zwakst.
 
 **Backtest (vanaf seizoen 2019/20):** draai `python3 backtest.py`; het rapport komt in
@@ -68,7 +68,7 @@ python3 clv_analysis.py --bestand pad/naar/historie.csv
 ```
 
 Data: [football-data.co.uk](https://www.football-data.co.uk) (uitslagen en historische odds, inclusief
-Pinnacle closing odds). Bestanden worden lokaal in `data/` opgeslagen en niet meegecommit.
+Pinnacle closing odds). Bestanden worden lokaal in `data/` opgeslagen en niet in de repo opgenomen.
 
 ## Beperkingen
 
