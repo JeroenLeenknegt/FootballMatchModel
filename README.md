@@ -8,6 +8,8 @@ Het model draaide in 2026 dagelijks op een eigen Linux-server voor zeven Europes
 (Eredivisie, Premier League, Bundesliga, Serie A, La Liga, Ligue 1 en Primeira Liga). Deze repo bevat
 de modelkern, de backtest en de evaluatie van de live-resultaten.
 
+**Visueel overzicht van de resultaten:** [jeroenleenknegt.github.io/FootballMatchModel](https://jeroenleenknegt.github.io/FootballMatchModel/)
+
 ## Wat zit erin
 
 | bestand | wat |
@@ -19,6 +21,7 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 | `clv_analysis.py` | koppelt echte bets aan de Pinnacle closing odds en meet CLV per markt, competitie en edge |
 | `results/live_clv.md` | uitkomsten van de live-periode (april – oktober 2026) |
 | `tests/` | unit tests voor de modelkern |
+| `docs/` | resultatenpagina (GitHub Pages) |
 
 ## Hoe het model werkt
 

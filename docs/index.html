@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FootballMatchModel · Jeroen Leenknegt</title>
+<meta name="description" content="Dixon-Coles-voetbalmodel met priors, getoetst tegen de Pinnacle closing line: CLV-analyse van 816 live bets.">
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --pos: #257de0; --neg: #ec4647; --good: #006c10;
+    --tip-bg: #191919; --tip-ink: #efefef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --pos: #338ced; --neg: #eb6263; --good: #53c556;
+      --tip-bg: #efefef; --tip-ink: #191919;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink);
+         font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         font-variant-numeric: tabular-nums; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 20px 64px; }
+  header h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p.sub { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 720px; }
+  header .meta { margin-top: 14px; font-size: 14px; color: var(--ink-2); }
+  a { color: var(--pos); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  h2 { font-size: 19px; margin: 44px 0 4px; }
+  p.lead { margin: 0 0 16px; color: var(--ink-2); max-width: 760px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 28px; }
+  .kpi .label { font-size: 13px; color: var(--ink-2); }
+  .kpi .value { font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 4px; }
+  .kpi .note { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
+  .verdict { margin-top: 12px; border-left: 4px solid var(--neg); }
+  .verdict strong { display: block; font-size: 16px; margin-bottom: 4px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .chart h3 { margin: 0; font-size: 15px; }
+  .chart .csub { margin: 2px 0 10px; font-size: 13px; color: var(--ink-2); }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0 0 12px; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+  svg text { fill: var(--ink-2); font-size: 12px; }
+  svg .lbl { fill: var(--ink); font-size: 13px; }
+  svg .val { fill: var(--ink); font-size: 12px; font-weight: 600; }
+  .tip { position: fixed; pointer-events: none; background: var(--tip-bg); color: var(--tip-ink);
+         font-size: 13px; line-height: 1.45; padding: 8px 10px; border-radius: 8px; opacity: 0;
+         transition: opacity .1s; max-width: 260px; z-index: 10; }
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; padding-left: 38px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 26px; height: 26px;
+         border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center;
+         font-size: 13px; font-weight: 600; }
+  .steps b { display: block; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--page);
+         padding: 1px 5px; border-radius: 4px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 10px; }
+  th, td { text-align: right; padding: 6px 8px; border-bottom: 1px solid var(--grid); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--ink-2); font-weight: 500; }
+  footer { margin-top: 48px; font-size: 13px; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .grid2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>FootballMatchModel</h1>
+    <p class="sub">Een voetbalvoorspelmodel (Poisson met Dixon-Coles-correctie en priors uit drie seizoenen),
+      eerlijk getoetst tegen de scherpste maatstaf in de markt: de Pinnacle closing line.</p>
+    <div class="meta">Jeroen Leenknegt · live-periode april – oktober 2026 · 7 Europese competities ·
+      <a href="https://github.com/JeroenLeenknegt/FootballMatchModel">code op GitHub</a></div>
+  </header>
+
+  <section class="kpis" aria-label="Kerncijfers">
+    <div class="card kpi"><div class="label">Afgerekende bets</div><div class="value">816</div>
+      <div class="note">477 gekoppeld aan een closing odd</div></div>
+    <div class="card kpi"><div class="label">Gemiddelde CLV</div><div class="value">−1,98%</div>
+      <div class="note">t = −4,67 · statistisch overtuigend</div></div>
+    <div class="card kpi"><div class="label">Beter dan de closing odd</div><div class="value">36%</div>
+      <div class="note">zonder verschil met de markt ligt dit rond 50%</div></div>
+    <div class="card kpi"><div class="label">Gerealiseerde ROI</div><div class="value">+7,7%</div>
+      <div class="note">positief, maar zie hieronder</div></div>
+  </section>
+
+  <div class="card verdict">
+    <strong>Conclusie: de winst was vooral toeval, geen structurele voorsprong op de markt.</strong>
+    De ROI was positief, maar de genomen odds lagen gemiddeld 2% onder de closing line. Over honderden bets
+    voorspelt de CLV het verwachte rendement veel betrouwbaarder dan de gerealiseerde ROI. Wie alleen naar
+    de winst had gekeken, had de verkeerde conclusie getrokken.
+  </div>
+
+  <h2>Waar wint en verliest het model van de markt?</h2>
+  <p class="lead">CLV (closing line value) = hoeveel procent de genomen odd beter was dan de marge-vrije
+    Pinnacle closing odd. Rechts van de nul: beter dan de markt bij de aftrap. Beweeg over een balk voor details.</p>
+  <div class="legend" aria-hidden="true">
+    <span><i style="background:var(--pos)"></i>CLV positief</span>
+    <span><i style="background:var(--neg)"></i>CLV negatief</span>
+    <span><i style="background:var(--neg);opacity:.4"></i>lichte kleur: niet significant (|t| &lt; 2)</span>
+  </div>
+
+  <div class="grid2">
+    <div class="card chart"><h3>CLV per markt</h3><p class="csub">Over 2.5 houdt stand, Under 2.5 is structureel te duur</p>
+      <div id="c-markt"></div></div>
+    <div class="card chart"><h3>CLV per competitie</h3><p class="csub">Bundesliga, La Liga en Eredivisie rond de markt; Primeira Liga het zwakst</p>
+      <div id="c-comp"></div></div>
+  </div>
+  <div class="card chart" style="margin-top:12px"><h3>CLV per edge die het model zag</h3>
+    <p class="csub">Werkt het model, dan moet de CLV stijgen naarmate het model meer edge ziet. Dat gebeurt niet:
+      een hoge edge volgens het model betekent vooral dat het model afwijkt van de markt.</p>
+    <div id="c-edge"></div>
+    <details><summary>Alle cijfers als tabel</summary><div id="t-all"></div></details>
+  </div>
+
+  <h2>Hoe het model werkt</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Teamsterkte met priors</b>Aan het begin van het seizoen zeggen een paar wedstrijden weinig. Daarom wordt de sterkte
+        van dit seizoen gemengd met de team-eigen cijfers van drie vorige seizoenen (gewichten 1,0 / 0,8 / 0,6):
+        <code>(n · dit seizoen + 8 · prior) / (n + 8)</code>. Na 8 duels weegt dit seizoen 50%.</li>
+      <li><b>Verwachte goals (λ)</b>Aanval × verdediging van de tegenstander, genormaliseerd op het competitiegemiddelde,
+        × thuisvoordeel per competitie, met kleine correcties voor vorm, tabelstand en onderlinge duels.</li>
+      <li><b>Dixon-Coles</b>Twee onafhankelijke Poisson-verdelingen onderschatten 0-0 en 1-1. De correctie
+        (ρ ≈ −0,10 tot −0,14 per competitie) verschuift kans naar die lage scores. Uit de scorematrix volgen alle marktkansen.</li>
+      <li><b>Toetsen tegen de markt</b>Bookmaker-odds worden ontdaan van marge en vergeleken met het model. Elke genomen
+        odd wordt achteraf vergeleken met de Pinnacle closing odd; de backtest gebruikt per wedstrijd alleen informatie
+        van vóór de speeldag.</li>
+    </ol>
+  </div>
+
+  <h2>Wat ik hiervan leer</h2>
+  <div class="card">
+    <ol class="steps">
+      <li><b>CLV boven ROI</b>Over een paar honderd bets zegt de ROI weinig; de CLV laat veel eerder zien of er echt een voorsprong is.</li>
+      <li><b>Model mengen met de markt</b>De volgende stap is de modelkans combineren met de marktkans en alleen nog
+        spelen in markten waar de CLV over een langere periode ≥ 0 blijft.</li>
+      <li><b>Datakwaliteit</b>228 bets konden niet automatisch gekoppeld worden door een niet-eenduidige notatie van de
+        wedstrijdnaam. Met vaste wedstrijd-ID's is bijna alles te koppelen.</li>
+    </ol>
+  </div>
+
+  <footer>Data: eigen bet-administratie en <a href="https://www.football-data.co.uk">football-data.co.uk</a>
+    (uitslagen en Pinnacle closing odds). Alleen 1X2 en Over/Under 2.5 hebben closing-data; bedragen zijn bewust weggelaten.
+    · <a href="https://github.com/JeroenLeenknegt/FootballMatchModel">Bekijk de code</a></footer>
+</main>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+// groep, bets met CLV, CLV gem. %, t, % beter dan close, ROI %
+const MARKT = [
+  ["Over 2.5", 82, 0.00, 0.00, 51.2, 10.5],
+  ["Uit", 117, -1.57, -1.30, 37.6, 17.3],
+  ["Thuis", 130, -1.86, -2.50, 35.4, 0.1],
+  ["Gelijk", 77, -2.12, -2.89, 32.5, 51.1],
+  ["Under 2.5", 71, -4.97, -6.19, 22.5, -20.0],
+];
+const COMP = [
+  ["Bundesliga", 35, 0.53, 0.34, 40.0, 30.2],
+  ["La Liga", 85, 0.41, 0.44, 52.9, -0.5],
+  ["Eredivisie", 59, -0.10, -0.05, 39.0, 24.1],
+  ["Serie A", 96, -2.12, -2.61, 35.4, 2.2],
+  ["Premier League", 78, -2.82, -3.88, 33.3, 4.1],
+  ["Ligue 1", 57, -3.15, -2.68, 33.3, 9.2],
+  ["Primeira Liga", 67, -5.77, -6.72, 17.9, -4.2],
+];
+const EDGE = [
+  ["< 0%", 5, -0.39, -0.16, 40.0, 181.5],
+  ["0–5%", 11, 1.57, 0.64, 45.5, 55.6],
+  ["5–10%", 63, -3.65, -3.94, 27.0, -0.6],
+  ["10–15%", 72, -1.08, -0.99, 40.3, 3.7],
+  ["15–25%", 141, -3.66, -6.56, 28.4, 6.3],
+  ["> 25%", 184, -0.71, -0.85, 43.5, 6.4],
+];
+const nl = (x, d = 2) => x.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
+const sgn = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + nl(Math.abs(x), d);
+const tip = document.getElementById("tip");
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+
+function chart(id, rows, labelWmax) {
+  const host = document.getElementById(id);
+  const draw = () => {
+    host.innerHTML = "";
+    const W = host.clientWidth, labelW = Math.min(labelWmax, Math.round(W * 0.36)), rowH = 30, top = 6, bottom = 24, H = top + rows.length * rowH + bottom;
+    const svg = el("svg", { width: W, height: H, role: "img", "aria-label": "Staafdiagram CLV" }, host);
+    const lo = -8.5, hi = 2.5, x0 = labelW, x1 = W - 44;
+    const x = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    for (let v = -8; v <= 2; v += (W < 450 ? 4 : 2)) {
+      el("line", { x1: x(v), x2: x(v), y1: top, y2: H - bottom, stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
+      const t = el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg); t.textContent = sgn(v, 0) + "%";
+    }
+    rows.forEach((r, i) => {
+      const [naam, n, clv, t, beter, roi] = r;
+      const y = top + i * rowH, cy = y + rowH / 2;
+      const lab = el("text", { x: 0, y: cy + 4, class: "lbl" }, svg); lab.textContent = naam;
+      const nlab = el("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end" }, svg); nlab.textContent = "n=" + n;
+      const sig = Math.abs(t) >= 2, a = x(Math.min(0, clv)), b = x(Math.max(0, clv)), w = Math.max(b - a, 2);
+      const col = clv >= 0 ? "var(--pos)" : "var(--neg)";
+      el("rect", { x: a, y: cy - 8, width: w, height: 16, rx: 4, fill: col, "fill-opacity": sig ? 1 : 0.4, class: "bar" }, svg);
+      const hit = el("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" }, svg);
+      const v = el("text", { x: clv >= 0 ? b + 6 : a - 6, y: cy + 4, "text-anchor": clv >= 0 ? "start" : "end", class: "val" }, svg);
+      v.textContent = sgn(clv) + "%";
+      const show = e => {
+        tip.innerHTML = `<b>${naam}</b><br>CLV ${sgn(clv)}% · t = ${sgn(t)}${sig ? "" : " (niet significant)"}<br>` +
+          `beter dan close: ${nl(beter, 1)}%<br>ROI ${sgn(roi, 1)}% · ${n} bets`;
+        tip.style.opacity = 1; tip.style.left = Math.min(e.clientX + 14, innerWidth - 270) + "px"; tip.style.top = (e.clientY + 14) + "px";
+      };
+      hit.addEventListener("mousemove", show); hit.addEventListener("mouseleave", () => tip.style.opacity = 0);
+    });
+  };
+  draw(); new ResizeObserver(draw).observe(host);
+}
+chart("c-markt", MARKT, 120);
+chart("c-comp", COMP, 150);
+chart("c-edge", EDGE, 110);
+
+const tab = (title, rows) => `<table><thead><tr><th>${title}</th><th>bets</th><th>CLV</th><th>t</th><th>beter dan close</th><th>ROI</th></tr></thead><tbody>` +
+  rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${sgn(r[2])}%</td><td>${sgn(r[3])}</td><td>${nl(r[4], 1)}%</td><td>${sgn(r[5], 1)}%</td></tr>`).join("") + "</tbody></table>";
+document.getElementById("t-all").innerHTML = tab("Markt", MARKT) + tab("Competitie", COMP) + tab("Model-edge", EDGE);
+</script>
+</body>
+</html>
