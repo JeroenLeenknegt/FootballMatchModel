@@ -1,0 +1,63 @@
+
+══════════════════════════════════════════════════════════════════════════════
+  RESULTAAT  ·  odds: 1xbet  ·  aanbevolen = selectieregels (EV > 5%, gelijkspel EV > 0)
+══════════════════════════════════════════════════════════════════════════════
+
+CLV_gem  = gemiddeld hoeveel % je odd beter was dan de Pinnacle closing (zonder marge)
+CLV_t    = betrouwbaarheid: boven ~2 is de CLV waarschijnlijk geen toeval
+ROI_vast = rendement met een vaste inzet van 1 eenheid per bet
+
+── 1. Aanbevolen bets, totaal en per type ─────────────────────────────────
+          groep  bets  trefkans  gem_odd  model_ev  CLV_gem   CLV_t  verslaat_close  ROI_vast  ROI_t
+ALLE aanbevolen 28807      45.8     2.44      20.7    -4.73 -115.24            21.0      -6.5  -9.34
+            1X2 17165      41.2     2.83      21.7    -4.69  -80.97            22.8      -6.8  -6.74
+            O/U 11642      52.7     1.86      19.2    -4.78  -87.24            18.3      -6.0  -7.00
+         Gelijk  4368      26.0     3.81      10.9    -2.98  -31.76            28.9      -4.7  -1.90
+       Over 2.5  7979      55.1     1.79      19.6    -4.97  -78.85            17.0      -5.0  -5.06
+          Thuis  7424      50.6     2.23      24.0    -5.08  -58.65            19.8      -6.7  -5.36
+            Uit  5373      40.5     2.88      27.4    -5.56  -47.73            22.0      -8.5  -4.74
+      Under 2.5  3663      47.4     2.01      18.4    -4.37  -40.88            21.3      -8.1  -4.91
+
+── 2. Per competitie (aanbevolen) ─────────────────────────────────────────
+         groep  bets  trefkans  gem_odd  model_ev  CLV_gem  CLV_t  verslaat_close  ROI_vast  ROI_t
+    Bundesliga  3633      47.1     2.37      20.4    -4.83 -43.97            18.8      -7.4  -3.88
+    Eredivisie  3603      49.1     2.22      21.0    -4.90 -43.21            19.3      -9.3  -5.24
+       La Liga  4633      43.7     2.46      20.5    -4.62 -45.20            22.7      -8.2  -4.78
+       Ligue 1  4011      43.8     2.56      20.4    -4.26 -36.28            24.9      -5.7  -3.00
+Premier League  4599      44.6     2.57      20.6    -4.67 -48.20            20.2      -5.3  -2.93
+ Primeira Liga  3688      47.3     2.37      21.2    -5.52 -46.53            17.5      -6.5  -3.41
+       Serie A  4640      46.1     2.46      21.0    -4.46 -43.02            22.6      -3.4  -1.97
+
+── 3. Per seizoen (aanbevolen) — is het stabiel? ──────────────────────────
+  groep  bets  trefkans  gem_odd  model_ev  CLV_gem  CLV_t  verslaat_close  ROI_vast  ROI_t
+2019/20  3660      46.1     2.50      20.8    -4.75 -38.61            21.4      -4.3  -2.10
+2020/21  4025      43.5     2.47      22.7    -5.34 -44.25            20.6      -9.7  -5.18
+2021/22  3922      46.0     2.40      20.4    -4.94 -43.79            20.8      -8.0  -4.39
+2022/23  4140      46.1     2.40      20.9    -4.92 -49.38            18.6      -5.7  -3.10
+2023/24  3792      47.4     2.41      19.6    -5.05 -47.99            18.5      -4.9  -2.64
+2024/25  4182      45.7     2.45      19.9    -3.09 -27.67            31.4      -6.8  -3.82
+2025/26  3849      46.8     2.36      20.2    -5.09 -53.18            15.4      -6.0  -3.28
+2026/27  1237      43.4     2.71      22.1    -4.83 -23.07            20.3      -5.0  -1.37
+
+── 4. Ziet hogere model-EV ook echt meer value? (alle uitkomsten) ─────────
+   Werkt je model, dan stijgt CLV mee met de EV. Blijft CLV rond 0 of daalt
+   hij, dan is 'hoge EV' vooral een teken dat het model ernaast zit.
+ groep  bets  trefkans  gem_odd  model_ev  CLV_gem   CLV_t  verslaat_close  ROI_vast  ROI_t
+  < 0% 53425      35.8     3.50     -27.7    -5.50 -145.44            21.9      -6.2  -9.39
+0–2,5%  3256      44.1     2.51       1.3    -4.44  -39.22            21.1      -6.0  -2.80
+2,5–5%  3182      47.9     2.38       3.8    -4.65  -39.88            20.8      -2.7  -1.31
+ 5–10%  6053      49.0     2.28       7.5    -4.60  -56.35            20.2      -4.8  -3.30
+10–15%  5390      51.2     2.22      12.4    -4.64  -54.87            19.1      -3.6  -2.41
+15–25%  7626      48.7     2.22      19.6    -4.79  -62.58            20.6      -7.7  -6.32
+ > 25%  8221      40.8     2.67      40.4    -5.11  -56.45            22.3      -8.5  -6.10
+
+── 5. Vroeg in het seizoen (prior weegt zwaar) vs later ───────────────────
+              groep  bets  trefkans  gem_odd  model_ev  CLV_gem  CLV_t  verslaat_close  ROI_vast  ROI_t
+ < 8 duels gespeeld  8082      44.8     2.55      22.3    -4.67 -58.27            21.4      -6.3  -4.62
+>= 8 duels gespeeld 20725      46.2     2.40      20.1    -4.75 -99.60            20.8      -6.5  -8.15
+
+── 6. Voorspelkracht 1X2 op alle wedstrijden (lager = beter) ──────────────
+   17432 duels · log-loss model 1.0208 · Pinnacle closing 0.9585 · 50/50-mix 0.9716
+   → De mix is niet beter dan de closing line: je model voegt (nog) niets toe aan de markt.
+
+   Gebruikte odds-bron per markt: 1X2: b365 45375, 1xbet 6897, avg 21 · O/U: b365 34840, avg 20

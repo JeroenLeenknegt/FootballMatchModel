@@ -57,8 +57,23 @@ Kort: de ROI was positief (+7,7%), maar de gemiddelde CLV was −2,0% (t = −4,
 dus vooral toeval, geen structurele voorsprong op de markt. Over 2.5 en de Bundesliga, La Liga en Eredivisie zaten
 rond de closing line; Under 2.5 en de Primeira Liga waren duidelijk het zwakst.
 
-**Backtest (vanaf seizoen 2019/20):** draai `python3 backtest.py`; het rapport komt in
-`results/`.
+### Extra test: backtest van het model zonder handmatige selectie
+
+Los van de live-bets is het basismodel teruggetoetst op seizoen 2019/20 t/m 2026/27 (7 competities),
+met alleen informatie van vóór elke speeldag en zonder handmatige context. Zie
+[`results/backtest.md`](results/backtest.md).
+
+| | backtest (model alleen) | live (eigen selectie) |
+|---|---:|---:|
+| bets | 28.807 | 816 |
+| CLV gemiddeld | −4,7% | −2,0% |
+| ROI (vaste inzet) | −6,5% | +7,7% |
+
+Het model alleen verslaat de markt niet: de log-loss op 17.432 duels is 1,021 tegen 0,959 voor de
+Pinnacle closing line, en ook een 50/50-mix van model en markt is niet beter dan de markt alleen.
+De CLV van −4,7% komt grotendeels overeen met de marge van de gebruikte bookmaker-odds (vooral Bet365).
+De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen selectie en het vergelijken
+van odds bij 19 bookmakers, maar ook dat is nog geen voorsprong op de markt.
 
 ## Gebruik
 
@@ -67,6 +82,7 @@ pip install -r requirements.txt
 python3 -m pytest                     # tests
 python3 backtest.py                   # downloadt football-data.co.uk-CSV's en draait de backtest
 python3 backtest.py --bookie b365     # andere bookmaker-odds als instap
+# rapport: results/backtest_<bookie>_ev<drempel>_rapport.txt
 python3 clv_analysis.py --bestand pad/naar/historie.csv
 ```
 

@@ -65,5 +65,6 @@ Werkt de selectie, dan moet de CLV stijgen naarmate het model meer edge ziet.
    administratie niet eenduidig te lezen was. Met een vaste notatie of wedstrijd-ID's kan bijna
    alles gekoppeld worden.
 
-Vervolgstappen: in de backtest de modelkansen mengen met de marktkansen (zie de log-loss-test in
-`backtest.py`), en alleen nog spelen in markten waar de CLV over een langere periode ≥ 0 blijft.
+Vervolgstappen: de backtest ([`backtest.md`](backtest.md)) laat zien dat het model alleen, ook gemengd met de
+marktkans, de closing line niet verslaat. Een voorsprong vraagt informatie die de markt later verwerkt
+(opstellingen, blessures, timing), en alleen spelen in markten waar de CLV over een langere periode ≥ 0 blijft.
