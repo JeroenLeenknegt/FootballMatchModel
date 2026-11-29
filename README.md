@@ -23,6 +23,21 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 | `tests/` | unit tests voor de modelkern |
 | `docs/` | resultatenpagina (GitHub Pages) |
 
+## Odds-monitor (niet openbaar)
+
+Naast het model draait een eigen odds-monitor die elke paar minuten de voetbalodds van 19 Nederlandse
+bookmakers ophaalt (18 stabiel, 1 in testfase), via de publiek bereikbare JSON-API's en websockets die de
+websites zelf gebruiken: alleen lezen, zonder in te loggen en met een vaste pauze tussen verzoeken.
+Bookmakers die alleen bereikbaar zijn door beveiliging te omzeilen, zoals Bet365, zijn bewust niet opgenomen.
+
+- Gelijkwaardige markten worden over bookmakers heen gekoppeld (bijvoorbeeld draw no bet en Asian handicap 0).
+- Merken op hetzelfde platform (10 op Kambi) tellen als één stem, zodat één prijsfeed niet tien keer meeweegt.
+- Per platform wordt de afwijking ten opzichte van Bet365 gemeten (Bet365-odds uit de openbare bestanden van
+  football-data.co.uk, er gaan geen verzoeken naar Bet365 zelf); daarmee schat de monitor de Bet365-prijs,
+  die het model als instap-odd gebruikt.
+
+De code is niet openbaar, omdat hij live endpoints van bookmakers aanspreekt.
+
 ## Hoe het model werkt
 
 1. **Teamsterkte met prior-blending (shrinkage).** Aan het begin van het seizoen zeggen een paar wedstrijden nog
@@ -72,8 +87,8 @@ met alleen informatie van vóór elke speeldag en zonder handmatige context. Zie
 Het model alleen verslaat de markt niet: de log-loss op 17.432 duels is 1,021 tegen 0,959 voor de
 Pinnacle closing line, en ook een 50/50-mix van model en markt is niet beter dan de markt alleen.
 De CLV van −4,7% komt grotendeels overeen met de marge van de gebruikte bookmaker-odds (vooral Bet365).
-De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen selectie en het vergelijken
-van odds bij 19 bookmakers, maar ook dat is nog geen voorsprong op de markt.
+De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen selectie en timing,
+maar ook dat is nog geen voorsprong op de markt.
 
 ## Gebruik
 

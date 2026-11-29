@@ -148,7 +148,7 @@
     <p class="cnote"><b>Wat dit laat zien:</b> het model alleen verslaat de markt niet, in geen enkel seizoen, competitie of markt.
       Zelfs een 50/50-mix van model en markt voorspelt slechter dan de closing line. De −4,7% CLV komt grotendeels overeen met
       de marge in de gebruikte odds (vooral Bet365). De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen
-      selectie en het vergelijken van odds bij 19 bookmakers; ook dat is nog geen voorsprong.
+      selectie en timing; ook dat is nog geen voorsprong.
       <a href="https://github.com/JeroenLeenknegt/FootballMatchModel/blob/main/results/backtest.md">Volledige backtest-resultaten</a></p>
   </div>
 
@@ -166,6 +166,26 @@
         odd wordt achteraf vergeleken met de Pinnacle closing odd; de backtest gebruikt per wedstrijd alleen informatie
         van vóór de speeldag.</li>
     </ol>
+  </div>
+
+  <h2>Daarnaast: een odds-monitor voor de Nederlandse markt</h2>
+  <p class="lead">Naast het model draait een eigen odds-monitor die elke paar minuten de voetbalodds van 19 Nederlandse
+    bookmakers ophaalt (18 stabiel, 1 in testfase). Dat gebeurt via de publiek bereikbare JSON-API's en websockets die de
+    websites zelf gebruiken om odds te tonen: alleen lezen, zonder in te loggen en met een vaste pauze tussen verzoeken.
+    Bookmakers die alleen bereikbaar zijn door beveiliging te omzeilen, zoals Bet365, zijn bewust niet opgenomen.</p>
+  <div class="card">
+    <ol class="steps">
+      <li><b>Markten koppelen</b>Dezelfde wedstrijd en markt worden over alle bookmakers heen herkend, ook als ze anders
+        heten of gelijkwaardig zijn (bijvoorbeeld draw no bet en Asian handicap 0). Zo zijn marges en prijsverschillen
+        per markt direct te vergelijken.</li>
+      <li><b>Eén stem per prijsfeed</b>Tien merken draaien op hetzelfde Kambi-platform en delen grotendeels één prijsfeed.
+        Die tellen samen als één stem, zodat één feed niet tien keer meeweegt.</li>
+      <li><b>Afwijking per platform meten</b>Per platform wordt gemeten hoe ver de prijzen gemiddeld van Bet365 liggen en of
+        ze structureel hoger of lager zijn. De Bet365-odds daarvoor komen uit de openbare odds-bestanden van
+        football-data.co.uk; er gaan geen verzoeken naar Bet365 zelf. Met die correctie schat de monitor de Bet365-prijs, die het model als
+        instap-odd gebruikt.</li>
+    </ol>
+    <p class="cnote">De code van de monitor is niet openbaar, omdat hij live endpoints van bookmakers aanspreekt.</p>
   </div>
 
   <h2>Wat ik hiervan leer</h2>
