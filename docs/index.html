@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballMatchModel · Jeroen Leenknegt</title>
-<meta name="description" content="Dixon-Coles-voetbalmodel met priors, getoetst tegen de Pinnacle closing line: CLV-analyse van 816 live bets en een backtest over zeven seizoenen.">
+<meta name="description" content="Dixon-Coles-voetbalmodel met priors, getoetst tegen de Pinnacle closing line: CLV-analyse van 1.752 live bets en een backtest over zeven seizoenen.">
 <style>
   :root {
     --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
@@ -84,48 +84,55 @@
     <h1>FootballMatchModel</h1>
     <p class="sub">Een voetbalvoorspelmodel (Poisson met Dixon-Coles-correctie en priors uit drie seizoenen),
       eerlijk getoetst tegen de scherpste maatstaf in de markt: de Pinnacle closing line.</p>
-    <div class="meta">Jeroen Leenknegt · live-periode april – oktober 2026 · 7 Europese competities ·
+    <div class="meta">Jeroen Leenknegt · live-periode april – november 2026 · 7 Europese competities ·
       <a href="https://github.com/JeroenLeenknegt/FootballMatchModel">code op GitHub</a></div>
   </header>
 
   <section class="kpis" aria-label="Kerncijfers">
-    <div class="card kpi"><div class="label">Afgerekende bets</div><div class="value">816</div>
-      <div class="note">477 gekoppeld aan een closing odd</div></div>
-    <div class="card kpi"><div class="label">Gemiddelde CLV</div><div class="value">−1,98%</div>
-      <div class="note">t = −4,67 · statistisch overtuigend</div></div>
-    <div class="card kpi"><div class="label">Beter dan de closing odd</div><div class="value">36%</div>
+    <div class="card kpi"><div class="label">Afgerekende bets</div><div class="value">1.752</div>
+      <div class="note">1.489 gekoppeld aan een closing odd</div></div>
+    <div class="card kpi"><div class="label">Gemiddelde CLV</div><div class="value">−2,75%</div>
+      <div class="note">t = −13,2 · statistisch overtuigend</div></div>
+    <div class="card kpi"><div class="label">Beter dan de closing odd</div><div class="value">30%</div>
       <div class="note">zonder verschil met de markt ligt dit rond 50%</div></div>
-    <div class="card kpi"><div class="label">Gerealiseerde ROI</div><div class="value">+7,7%</div>
+    <div class="card kpi"><div class="label">Gerealiseerde ROI</div><div class="value">+3,2%</div>
       <div class="note">positief, maar zie hieronder</div></div>
   </section>
 
   <div class="card verdict">
     <strong>Conclusie: de winst was vooral toeval, geen structurele voorsprong op de markt.</strong>
-    De ROI was positief, maar de genomen odds lagen gemiddeld 2% onder de closing line. Over honderden bets
+    De ROI was positief, maar de genomen odds lagen gemiddeld 2,75% onder de closing line. Over honderden bets
     voorspelt de CLV het verwachte rendement veel betrouwbaarder dan de gerealiseerde ROI. Wie alleen naar
     de winst had gekeken, had de verkeerde conclusie getrokken.
   </div>
 
-  <h2>Waar wint en verliest het model van de markt?</h2>
+  <h2>Waar zit het model het dichtst bij de markt?</h2>
   <p class="lead">CLV (closing line value) = hoeveel procent de genomen odd beter was dan de marge-vrije
     Pinnacle closing odd. Rechts van de nul: beter dan de markt bij de aftrap. Beweeg over een balk voor details.</p>
   <div class="legend" aria-hidden="true">
-    <span><i style="background:var(--pos)"></i>CLV positief</span>
-    <span><i style="background:var(--neg)"></i>CLV negatief</span>
+    <span><i style="background:var(--neg)"></i>CLV (negatief = slechter dan de markt bij de aftrap)</span>
     <span><i style="background:var(--neg);opacity:.4"></i>lichte kleur: niet significant (|t| &lt; 2)</span>
   </div>
 
   <div class="grid2">
-    <div class="card chart"><h3>CLV per markt</h3><p class="csub">Over 2.5 houdt stand, Under 2.5 is structureel te duur</p>
+    <div class="card chart"><h3>CLV per markt</h3><p class="csub">Over 2.5 het dichtst bij de markt; Thuis en Under 2.5 het zwakst</p>
       <div id="c-markt"></div></div>
-    <div class="card chart"><h3>CLV per competitie</h3><p class="csub">Bundesliga, La Liga en Eredivisie rond de markt; Primeira Liga het zwakst</p>
+    <div class="card chart"><h3>CLV per competitie</h3><p class="csub">Bundesliga en Eredivisie het dichtst bij de markt; Primeira Liga het zwakst</p>
       <div id="c-comp"></div></div>
   </div>
-  <div class="card chart" style="margin-top:12px"><h3>CLV per edge die het model zag</h3>
-    <p class="csub">Werkt het model, dan moet de CLV stijgen naarmate het model meer edge ziet. Dat gebeurt niet:
-      een hoge edge volgens het model betekent vooral dat het model afwijkt van de markt.</p>
-    <div id="c-edge"></div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="card chart"><h3>CLV per edge die het model zag</h3>
+      <p class="csub">Werkt het model, dan stijgt de CLV met de edge. Dat gebeurt niet: een hoge edge betekent vooral dat
+        het model afwijkt van de markt.</p>
+      <div id="c-edge"></div></div>
+    <div class="card chart"><h3>CLV per maand</h3>
+      <p class="csub">Van −4,5% in april naar rond −2% vanaf augustus: scherpere selectie, maar nog geen voorsprong</p>
+      <div id="c-maand"></div></div>
+  </div>
+  <div class="card" style="margin-top:12px">
     <details><summary>Alle cijfers als tabel</summary><div id="t-all"></div></details>
+    <p class="cnote">1.752 gespeelde bets (april t/m 23 november 2026). 1.489 hebben een Pinnacle closing odd; de overige
+      263 zijn Over/Under-lijnen 3.5, 4.5 en 1.5 en twee play-offwedstrijden, waarvoor geen closing-data bestaat.</p>
   </div>
 
   <h2>Extra test: het model zonder handmatige selectie</h2>
@@ -135,10 +142,10 @@
     <table class="cmp">
       <thead><tr><th></th><th>Backtest · model alleen</th><th>Live · eigen selectie</th></tr></thead>
       <tbody>
-        <tr><td>Bets</td><td>28.807</td><td>816</td></tr>
-        <tr><td>CLV gemiddeld</td><td>−4,73%</td><td>−1,98%</td></tr>
-        <tr><td>Beter dan de closing odd</td><td>21%</td><td>36%</td></tr>
-        <tr><td>ROI (vaste inzet)</td><td>−6,5%</td><td>+7,7%</td></tr>
+        <tr><td>Bets</td><td>28.807</td><td>1.752</td></tr>
+        <tr><td>CLV gemiddeld</td><td>−4,73%</td><td>−2,75%</td></tr>
+        <tr><td>Beter dan de closing odd</td><td>21%</td><td>30%</td></tr>
+        <tr><td>ROI (vaste inzet)</td><td>−6,5%</td><td>+3,2%</td></tr>
       </tbody>
     </table>
     <div class="ll" aria-label="Log-loss 1X2, lager is beter">
@@ -147,7 +154,7 @@
     </div>
     <p class="cnote"><b>Wat dit laat zien:</b> het model alleen verslaat de markt niet, in geen enkel seizoen, competitie of markt.
       Zelfs een 50/50-mix van model en markt voorspelt slechter dan de closing line. De −4,7% CLV komt grotendeels overeen met
-      de marge in de gebruikte odds (vooral Bet365). De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen
+      de marge in de gebruikte odds (vooral Bet365). De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen
       selectie en timing; ook dat is nog geen voorsprong.
       <a href="https://github.com/JeroenLeenknegt/FootballMatchModel/blob/main/results/backtest.md">Volledige backtest-resultaten</a></p>
   </div>
@@ -195,8 +202,9 @@
       <li><b>Uitslagen alleen zijn niet genoeg</b>De backtest laat zien dat een model op uitslagen de markt niet inhaalt,
         ook niet gemengd met de marktkans. Een voorsprong vraagt informatie die de markt later verwerkt (opstellingen,
         blessures, timing), en alleen spelen waar de CLV over een langere periode ≥ 0 blijft.</li>
-      <li><b>Datakwaliteit</b>228 bets konden niet automatisch gekoppeld worden door een niet-eenduidige notatie van de
-        wedstrijdnaam. Met vaste wedstrijd-ID's is bijna alles te koppelen.</li>
+      <li><b>Datakwaliteit</b>Bij 656 bets was alleen de bet genoteerd (bijvoorbeeld "Rayo V Win"), zonder wedstrijd.
+        Door te koppelen op datum + teamnaam, inclusief afkortingen en een controle op dubbelzinnige namen, heeft nu
+        elke bet een closing odd of een geldige reden waarom die er niet is.</li>
     </ol>
   </div>
 
@@ -209,28 +217,36 @@
 <script>
 // groep, bets met CLV, CLV gem. %, t, % beter dan close, ROI %
 const MARKT = [
-  ["Over 2.5", 82, 0.00, 0.00, 51.2, 10.5],
-  ["Uit", 117, -1.57, -1.30, 37.6, 17.3],
-  ["Thuis", 130, -1.86, -2.50, 35.4, 0.1],
-  ["Gelijk", 77, -2.12, -2.89, 32.5, 51.1],
-  ["Under 2.5", 71, -4.97, -6.19, 22.5, -20.0],
+  ["Over 2.5", 202, -1.41, -3.38, 38.1, 4.0],
+  ["Uit", 307, -1.97, -3.21, 35.8, 14.4],
+  ["Gelijk", 305, -2.16, -5.91, 28.9, 14.6],
+  ["Thuis", 430, -3.77, -9.90, 26.7, -2.3],
+  ["Under 2.5", 245, -3.79, -7.91, 22.9, -2.4],
 ];
 const COMP = [
-  ["Bundesliga", 35, 0.53, 0.34, 40.0, 30.2],
-  ["La Liga", 85, 0.41, 0.44, 52.9, -0.5],
-  ["Eredivisie", 59, -0.10, -0.05, 39.0, 24.1],
-  ["Serie A", 96, -2.12, -2.61, 35.4, 2.2],
-  ["Premier League", 78, -2.82, -3.88, 33.3, 4.1],
-  ["Ligue 1", 57, -3.15, -2.68, 33.3, 9.2],
-  ["Primeira Liga", 67, -5.77, -6.72, 17.9, -4.2],
+  ["Bundesliga", 135, -1.46, -2.08, 38.5, 8.1],
+  ["Eredivisie", 146, -1.64, -1.76, 37.0, 4.1],
+  ["Premier League", 236, -2.24, -4.68, 31.4, 2.2],
+  ["Serie A", 312, -2.28, -5.83, 29.2, -0.5],
+  ["La Liga", 266, -2.49, -5.37, 32.0, 7.7],
+  ["Ligue 1", 213, -4.03, -7.32, 25.4, 10.4],
+  ["Primeira Liga", 181, -4.98, -8.47, 19.9, -7.0],
 ];
 const EDGE = [
-  ["< 0%", 5, -0.39, -0.16, 40.0, 181.5],
-  ["0–5%", 11, 1.57, 0.64, 45.5, 55.6],
-  ["5–10%", 63, -3.65, -3.94, 27.0, -0.6],
-  ["10–15%", 72, -1.08, -0.99, 40.3, 3.7],
-  ["15–25%", 141, -3.66, -6.56, 28.4, 6.3],
-  ["> 25%", 184, -0.71, -0.85, 43.5, 6.4],
+  ["< 0%", 25, -1.83, -1.07, 32.0, -30.1],
+  ["0–5%", 59, -4.40, -4.77, 20.3, 10.7],
+  ["5–10%", 273, -3.43, -8.29, 23.4, 3.0],
+  ["10–15%", 281, -2.97, -7.18, 26.3, 9.4],
+  ["15–25%", 420, -3.30, -9.10, 28.6, 1.8],
+  ["> 25%", 430, -1.48, -3.11, 39.1, 1.4],
+];
+const MAAND = [
+  ["april", 321, -4.45, -12.94, 17.4, -0.6],
+  ["mei", 334, -3.14, -8.05, 24.0, 4.5],
+  ["augustus", 166, -2.41, -3.84, 41.0, 7.3],
+  ["september", 249, -1.32, -2.01, 34.9, 5.0],
+  ["oktober", 235, -2.10, -4.07, 34.9, -0.7],
+  ["november", 184, -2.17, -3.38, 39.7, 9.6],
 ];
 const nl = (x, d = 2) => x.toLocaleString("nl-NL", { minimumFractionDigits: d, maximumFractionDigits: d });
 const sgn = (x, d = 2) => (x > 0 ? "+" : x < 0 ? "−" : "") + nl(Math.abs(x), d);
@@ -244,9 +260,9 @@ function chart(id, rows, labelWmax) {
     host.innerHTML = "";
     const W = host.clientWidth, labelW = Math.min(labelWmax, Math.round(W * 0.36)), rowH = 30, top = 6, bottom = 24, H = top + rows.length * rowH + bottom;
     const svg = el("svg", { width: W, height: H, role: "img", "aria-label": "Staafdiagram CLV" }, host);
-    const lo = -8.5, hi = 2.5, x0 = labelW, x1 = W - 44;
+    const lo = -7.8, hi = 1.2, x0 = labelW, x1 = W - 44;
     const x = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
-    for (let v = -8; v <= 2; v += (W < 450 ? 4 : 2)) {
+    for (let v = -6; v <= 0; v += (W < 450 ? 3 : 2)) {
       el("line", { x1: x(v), x2: x(v), y1: top, y2: H - bottom, stroke: v === 0 ? "var(--axis)" : "var(--grid)", "stroke-width": 1 }, svg);
       const t = el("text", { x: x(v), y: H - 6, "text-anchor": "middle" }, svg); t.textContent = sgn(v, 0) + "%";
     }
@@ -254,7 +270,7 @@ function chart(id, rows, labelWmax) {
       const [naam, n, clv, t, beter, roi] = r;
       const y = top + i * rowH, cy = y + rowH / 2;
       const lab = el("text", { x: 0, y: cy + 4, class: "lbl" }, svg); lab.textContent = naam;
-      const nlab = el("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end" }, svg); nlab.textContent = "n=" + n;
+      if (W >= 450) { const nlab = el("text", { x: labelW - 10, y: cy + 4, "text-anchor": "end" }, svg); nlab.textContent = "n=" + n; }
       const sig = Math.abs(t) >= 2, a = x(Math.min(0, clv)), b = x(Math.max(0, clv)), w = Math.max(b - a, 2);
       const col = clv >= 0 ? "var(--pos)" : "var(--neg)";
       el("rect", { x: a, y: cy - 8, width: w, height: 16, rx: 4, fill: col, "fill-opacity": sig ? 1 : 0.4, class: "bar" }, svg);
@@ -274,6 +290,7 @@ function chart(id, rows, labelWmax) {
 chart("c-markt", MARKT, 120);
 chart("c-comp", COMP, 150);
 chart("c-edge", EDGE, 110);
+chart("c-maand", MAAND, 135);
 
 (function () {
   const host = document.getElementById("c-ll");
@@ -300,7 +317,7 @@ chart("c-edge", EDGE, 110);
 
 const tab = (title, rows) => `<table><thead><tr><th>${title}</th><th>bets</th><th>CLV</th><th>t</th><th>beter dan close</th><th>ROI</th></tr></thead><tbody>` +
   rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${sgn(r[2])}%</td><td>${sgn(r[3])}</td><td>${nl(r[4], 1)}%</td><td>${sgn(r[5], 1)}%</td></tr>`).join("") + "</tbody></table>";
-document.getElementById("t-all").innerHTML = tab("Markt", MARKT) + tab("Competitie", COMP) + tab("Model-edge", EDGE);
+document.getElementById("t-all").innerHTML = tab("Markt", MARKT) + tab("Competitie", COMP) + tab("Model-edge", EDGE) + tab("Maand", MAAND);
 </script>
 </body>
 </html>

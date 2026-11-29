@@ -21,6 +21,7 @@
   Draaien (in de hoofdmap van de repo):
     python3 clv_analysis.py
     python3 clv_analysis.py --bestand ~/Downloads/historie.csv
+    python3 clv_analysis.py --tot 26-11-2026      alleen bets t/m 26 november
 ═══════════════════════════════════════════════════════════════════════════════
 """
 
@@ -42,6 +43,12 @@ from fmm.teams import canon_team
 
 UIT_DIR = fb.UIT_DIR
 DAGEN_MARGE = 3          # wedstrijd mag zoveel dagen van de bet-datum afwijken
+
+# Wedstrijden die niet in de competitiebestanden van football-data.co.uk staan (play-offs, beker e.d.).
+# Bets op deze datums krijgen een geldige reden in plaats van "wedstrijd niet gevonden".
+GEEN_COMPETITIEDATA = {
+    "2026-05-21": "play-off: geen competitiedata",     # Eredivisie play-offs (Europees voetbal)
+}
 MIN_SCORE = 0.70         # minimale naam-overeenkomst om een wedstrijd te koppelen
 
 # football-data.co.uk kort namen af; dit zet ze om naar een herkenbare vorm
@@ -54,7 +61,7 @@ CO_UK = {
     "fc koln": "koln", "paris sg": "paris saint germain", "st etienne": "saint etienne",
     "sp lisbon": "sporting", "sp braga": "braga", "guimaraes": "vitoria guimaraes",
     "for sittard": "fortuna sittard", "nijmegen": "nec", "waalwijk": "rkc waalwijk",
-    "wolves": "wolverhampton", "inter": "internazionale", "verona": "hellas verona",
+    "wolves": "wolverhampton", "manu": "man united", "man utd": "man united", "spurs": "tottenham", "cp": "casa pia", "afs": "avs", "inter": "internazionale", "verona": "hellas verona",
     "bayern munich": "bayern munchen", "leverkusen": "bayer leverkusen", "dortmund": "borussia dortmund",
 }
 RUIS = {"fc", "afc", "cf", "sc", "sv", "ac", "as", "ss", "ssc", "us", "rc", "rcd", "cd", "ud", "sl",
@@ -80,7 +87,18 @@ def lijkt(a, b):
         return 1.0
     seq = SequenceMatcher(None, " ".join(ta), " ".join(tb)).ratio()
     kort, lang = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
-    pref = sum(any(l.startswith(k) or k.startswith(l) for l in lang) for k in kort) / len(kort)
+    # begin of einde van een woord (bv. 'gladbach' in 'monchengladbach', 'rayo v' in 'rayo vallecano')
+    # Per woord: exact = 1; begin/eind van een woord = 0,8–1 naar verhouding van de overlap
+    # ('hamburger'~'hamburg' hoog, 'hamburger'~'ham' laag). Een los woordje ('e', 'ham') telt niet als begin.
+    def woord(k):
+        best = 0.0
+        for l in lang:
+            if k == l:
+                return 1.0
+            if l.startswith(k) or (len(l) >= 4 and k.startswith(l)) or (len(k) >= 5 and l.endswith(k)):
+                best = max(best, 0.8 + 0.2 * min(len(k), len(l)) / max(len(k), len(l)))
+        return best
+    pref = sum(woord(k) for k in kort) / len(kort)
     return max(seq, pref * 0.95)
 
 
@@ -135,6 +153,52 @@ def zoek_wedstrijd(wd, datum, home, away):
     return (beste, score) if score >= MIN_SCORE else (None, score)
 
 
+def team_uit_bet(tekst):
+    """Teamnaam uit een bet zonder match-up, bv. 'Rayo V Win', 'Gladbach Draw', 'PSV Over 3.5'."""
+    s = re.sub(r"(over|under)\s*[0-9]+(?:[.,][0-9]+)?|[0-9]+(?:[.,][0-9]+)?\s*(over|under)", " ", str(tekst or ""), flags=re.I)
+    s = re.sub(r"\b(1x2|win|wint|winst|winnen|draw|gelijkspel|gelijk|o/u|ou)\b", " ", s, flags=re.I)
+    return re.sub(r"\s+", " ", s).strip(" -–·")
+
+
+def zoek_op_team(wd, datum, team):
+    """Wedstrijd binnen ±DAGEN_MARGE dagen waarin dit team speelt. Geeft (rij, score, 'thuis'|'uit')."""
+    kand = wd if datum is None else wd[(wd.datum - datum).abs() <= pd.Timedelta(days=DAGEN_MARGE)]
+    kandidaten = []
+    for _, r in kand.iterrows():
+        sh, sa = lijkt(team, r.HomeTeam), lijkt(team, r.AwayTeam)
+        s = max(sh, sa)
+        if s < MIN_SCORE:
+            continue
+        # hoogste naam-score; bij gelijke score de wedstrijd die het dichtst bij de bet-datum ligt
+        afstand = abs((r.datum - datum).days) if datum is not None else 0
+        erna = int(datum is None or r.datum >= datum)          # bij gelijke afstand: wedstrijd op/na de bet-datum
+        kandidaten.append(((round(s, 2), -afstand, erna), r, "thuis" if sh >= sa else "uit"))
+    if not kandidaten:
+        return None, 0.0, None
+    kandidaten.sort(key=lambda x: x[0], reverse=True)
+    if len(kandidaten) > 1 and kandidaten[0][0] == kandidaten[1][0]:
+        return None, kandidaten[0][0][0], "dubbel"     # bv. 'Villa' = Aston Villa of Villarreal: niet gokken
+    sleutel, r, kant = kandidaten[0]
+    return r, sleutel[0], kant
+
+
+def uitkomst(b):
+    """'G' (gewonnen), 'F' (verloren), 'P' (push), 'X' (paper bet, niet gespeeld) of '' (onbekend/open).
+    Leest eerst de G/F-kolom; is die leeg, dan het + of − in de Result-kolom, en anders het teken van de winst."""
+    res = (b.get("result") or "").strip().upper()
+    if res.startswith("X"):
+        return "X"
+    gf = (b.get("gf") or "").strip().upper()[:1]
+    if gf in ("G", "F", "P"):
+        return gf
+    if res[:1] in ("+", "-", "\u2212"):
+        return "G" if res[0] == "+" else "F"
+    w = b.get("winloss")
+    if w is not None:
+        return "G" if w > 0 else ("F" if w < 0 else "P")
+    return ""
+
+
 def datum_van(s):
     m = re.search(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", str(s or ""))
     if not m:
@@ -162,10 +226,9 @@ def lees_historie(pad=None):
 def koppel(bets, wd):
     uit = []
     for b in bets:
-        res = (b.get("result") or "").strip().upper()
-        gf = (b.get("gf") or "").strip().upper()[:1]
-        if res == "X" or gf not in ("G", "F", "P"):
-            continue                                        # niet afgerekend of void
+        gf = uitkomst(b)
+        if gf not in ("G", "F", "P"):
+            continue                                        # paper bet (X) of nog niet afgerekend
         rij = {"datum": b["date"], "matchup": b["matchup"], "bet": b["market"], "odd": b["bookie"],
                "edge": b["edge"], "inzet": b["bet"], "winst": b["winloss"], "gf": gf,
                "status": "", "league": None, "cp": None, "markt": None, "score": None}
@@ -173,16 +236,30 @@ def koppel(bets, wd):
         type_, kant, extra = lees_markt(b["market"])
         if type_ is None:
             rij["status"] = "markt zonder closing (combi, dubbele kans, …)"
-        elif len(delen) != 2:
-            rij["status"] = "match-up niet te lezen"
         elif not rij["odd"]:
             rij["status"] = "geen bookie-odd"
         else:
-            home, away = delen
-            w, score = zoek_wedstrijd(wd, datum_van(b["date"]), home, away)
+            team_kant = None
+            if len(delen) == 2:
+                home, away = delen
+                w, score = zoek_wedstrijd(wd, datum_van(b["date"]), home, away)
+            else:
+                # Geen match-up ingevuld: zoek de wedstrijd op datum + de teamnaam in de bet zelf.
+                team = team_uit_bet(b["market"])
+                w, score, team_kant = zoek_op_team(wd, datum_van(b["date"]), team) if team else (None, 0.0, None)
+                if team_kant == "dubbel":
+                    team_kant = None
+                    rij["status"] = "meerdere wedstrijden mogelijk"
+                if w is not None:
+                    home, away = w.HomeTeam, w.AwayTeam
+                    rij["matchup"] = f"{home} - {away}"
+                if type_ == "1X2" and re.search(r"\b(draw|gelijk|gelijkspel)\b", str(b["market"]), re.I):
+                    kant = "gelijk"
             rij["score"] = round(score, 2)
             if w is None:
-                rij["status"] = "wedstrijd niet gevonden"
+                d = datum_van(b["date"])
+                reden = GEEN_COMPETITIEDATA.get(f"{d:%Y-%m-%d}") if d is not None else None
+                rij["status"] = rij["status"] or reden or "wedstrijd niet gevonden"
             else:
                 rij["league"] = w.league
                 rij["fd_match"] = f"{w.HomeTeam} - {w.AwayTeam}"
@@ -190,6 +267,8 @@ def koppel(bets, wd):
                 if type_ == "1X2":
                     if kant == "gelijk":
                         idx = 1
+                    elif team_kant is not None:
+                        idx = 0 if team_kant == "thuis" else 2
                     else:
                         sh, sa = lijkt(extra, home), lijkt(extra, away)
                         sh, sa = max(sh, lijkt(extra, w.HomeTeam)), max(sa, lijkt(extra, w.AwayTeam))
@@ -245,6 +324,7 @@ def main():
     ap = argparse.ArgumentParser(description="CLV van je echte bets tegen de Pinnacle closing line.")
     ap.add_argument("--bestand", help="pad naar historie.csv (anders lokaal of GitHub)")
     ap.add_argument("--offline", action="store_true", help="geen nieuwe wedstrijddata downloaden")
+    ap.add_argument("--tot", help="alleen bets t/m deze datum, bv. 26-11-2026")
     a = ap.parse_args()
     pd.set_option("display.width", 220)
 
@@ -253,7 +333,14 @@ def main():
     print("═" * 78)
     tekst, bron = lees_historie(a.bestand)
     bets = lees_bets(tekst)
-    print(f"  Historie: {bron} · {len(bets)} bet-regels")
+    paper = sum(uitkomst(b) == "X" for b in bets)
+    bets = [b for b in bets if uitkomst(b) != "X"]           # paper bets (niet gespeeld) tellen nergens mee
+    print(f"  Historie: {bron} · {len(bets)} gespeelde bet-regels ({paper} paper bets weggelaten, niet in het rapport)")
+    if a.tot:
+        grens = pd.to_datetime(a.tot, dayfirst=True)
+        voor = len(bets)
+        bets = [b for b in bets if (d := datum_van(b["date"])) is not None and d <= grens]
+        print(f"  Einddatum {grens:%d-%m-%Y}: {voor - len(bets)} bet-regels van ná die datum (of zonder datum) weggelaten")
     datums = [d for d in (datum_van(b["date"]) for b in bets) if d is not None]
     if not datums:
         sys.exit("  ✗ Geen datums te lezen in historie.csv.")
@@ -272,7 +359,21 @@ def main():
         print(s)
         regels.append(s)
 
-    p(f"\n  Periode: {eerste:%d-%m-%Y} t/m {max(datums):%d-%m-%Y} · {len(df)} afgerekende bets")
+    # Waarom vallen bet-regels af vóór de koppeling? (void, nog open, of geen G/F/P in de kolom)
+    from collections import Counter
+    weg = Counter()
+    afgeleid = 0
+    for b in bets:
+        u = uitkomst(b)
+        if u == "":
+            weg["nog open of geen uitslag te lezen"] += 1
+        elif (b.get("gf") or "").strip().upper()[:1] not in ("G", "F", "P"):
+            afgeleid += 1
+    p(f"\n  Gespeelde bet-regels: {len(bets)} · afgerekend: {len(df)} · overgeslagen: "
+      + (" · ".join(f"{k}: {v}" for k, v in weg.most_common(8)) or "geen"))
+    if afgeleid:
+        p(f"  Uitslag afgeleid uit + / − (G/F-kolom leeg): {afgeleid} bets")
+    p(f"  Periode: {eerste:%d-%m-%Y} t/m {max(datums):%d-%m-%Y} · {len(df)} afgerekende bets")
     p("  Koppeling: " + " · ".join(f"{k}: {v}" for k, v in df.status.value_counts().items()))
     p("\nCLV_gem = gemiddeld hoeveel % de odd beter was dan de Pinnacle closing (zonder marge)")
     p("CLV_t   = betrouwbaarheid: boven ~2 is een positieve CLV waarschijnlijk geen toeval")
@@ -306,11 +407,11 @@ def main():
         p(f"\n  ⚠ {len(twijfel)} koppeling(en) met een twijfelachtige naam-overeenkomst — controleer ze in de CSV")
         for _, r in twijfel.head(8).iterrows():
             p(f"     {r.datum}  {r.matchup}  →  {r.fd_match}  (score {r.score})")
-    niet = df[df.status == "wedstrijd niet gevonden"]
+    niet = df[df.status.isin(["wedstrijd niet gevonden", "meerdere wedstrijden mogelijk"])]
     if len(niet):
-        p(f"\n  {len(niet)} bet(s) niet gekoppeld (wedstrijd niet gevonden). Voorbeelden:")
-        for _, r in niet.head(8).iterrows():
-            p(f"     {r.datum}  {r.matchup}  ·  {r.bet}")
+        p(f"\n  {len(niet)} bet(s) niet gekoppeld (wedstrijd niet gevonden of niet eenduidig). Voorbeelden:")
+        for _, r in niet.head(15).iterrows():
+            p(f"     {r.datum}  {r.matchup or '(geen match-up)'}  ·  {r.bet}  ·  {r.status}")
 
     UIT_DIR.mkdir(parents=True, exist_ok=True)
     df.drop(columns=["inzet", "winst"]).to_csv(UIT_DIR / "historie_clv_bets.csv", index=False)

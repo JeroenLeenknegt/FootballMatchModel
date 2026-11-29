@@ -1,40 +1,52 @@
 # Live-evaluatie: echte bets tegen de Pinnacle closing line
 
-Periode april – oktober 2026 · 816 afgerekende bets · 477 daarvan gekoppeld aan een Pinnacle closing odd
-(1X2 en Over/Under 2.5; andere lijnen en combinaties hebben geen closing-data in football-data.co.uk).
-Gemaakt met `clv_analysis.py`. Bedragen zijn bewust weggelaten; ROI staat in procenten.
+Periode april – november 2026 (t/m 23 november) · **1.752 gespeelde bets** · **1.489** daarvan gekoppeld aan een
+Pinnacle closing odd. Gemaakt met `clv_analysis.py`. Bedragen zijn bewust weggelaten; ROI staat in procenten.
 
-**CLV** = hoeveel procent de genomen odd beter was dan de Pinnacle closing odd zonder marge.
+**CLV** = hoeveel procent de genomen odd beter was dan de marge-vrije Pinnacle closing odd.
 **CLV_t** = t-waarde van de gemiddelde CLV (|t| > 2: waarschijnlijk geen toeval).
+
+## Koppeling
+
+| | bets |
+|---|---:|
+| gekoppeld aan een Pinnacle closing odd | 1.489 |
+| Over/Under 3.5, 4.5 of 1.5: geen closing-data voor deze lijnen | 261 |
+| play-off: geen competitiedata | 2 |
+| **totaal gespeeld** | **1.752** |
+
+football-data.co.uk heeft alleen closing odds voor 1X2 en Over/Under 2.5, en geen play-offwedstrijden.
+Bij 656 bets was de wedstrijd niet apart genoteerd (alleen bijvoorbeeld "Rayo V Win"); die zijn gekoppeld via
+datum + teamnaam, inclusief afkortingen ("ManU", "Spurs") en met controle op dubbelzinnige namen.
 
 ## Totaal
 
 | groep | bets | met CLV | CLV gem. | CLV t | beter dan close | trefkans | gem. odd | ROI |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| alle bets | 816 | 477 | −1,98% | −4,67 | 36,3% | 46,7% | 2,69 | +7,7% |
-| bets met CLV | 477 | 477 | −1,98% | −4,67 | 36,3% | 47,2% | 2,65 | +6,8% |
+| alle bets | 1.752 | 1.489 | −2,75% | −13,18 | 30,0% | 44,1% | 2,76 | +3,2% |
+| bets met CLV | 1.489 | 1.489 | −2,75% | −13,18 | 30,0% | 42,7% | 2,90 | +3,4% |
 
 ## Per markt
 
 | markt | bets | CLV gem. | CLV t | beter dan close | trefkans | gem. odd | ROI |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Thuis | 130 | −1,86% | −2,50 | 35,4% | 50,0% | 2,47 | +0,1% |
-| Gelijk | 77 | −2,12% | −2,89 | 32,5% | 37,7% | 4,18 | +51,1% |
-| Uit | 117 | −1,57% | −1,30 | 37,6% | 47,0% | 2,71 | +17,3% |
-| Over 2.5 | 82 | 0,00% | 0,00 | 51,2% | 57,3% | 1,96 | +10,5% |
-| Under 2.5 | 71 | −4,97% | −6,19 | 22,5% | 40,8% | 2,00 | −20,0% |
+| Over 2.5 | 202 | −1,41% | −3,38 | 38,1% | 54,5% | 1,94 | +4,0% |
+| Uit | 307 | −1,97% | −3,21 | 35,8% | 41,0% | 3,31 | +14,4% |
+| Gelijk | 305 | −2,16% | −5,91 | 28,9% | 28,2% | 4,19 | +14,6% |
+| Thuis | 430 | −3,77% | −9,90 | 26,7% | 45,1% | 2,66 | −2,3% |
+| Under 2.5 | 245 | −3,79% | −7,91 | 22,9% | 49,0% | 2,02 | −2,4% |
 
 ## Per competitie
 
 | competitie | bets | CLV gem. | CLV t | beter dan close | ROI |
 |---|---:|---:|---:|---:|---:|
-| Bundesliga | 35 | +0,53% | 0,34 | 40,0% | +30,2% |
-| La Liga | 85 | +0,41% | 0,44 | 52,9% | −0,5% |
-| Eredivisie | 59 | −0,10% | −0,05 | 39,0% | +24,1% |
-| Serie A | 96 | −2,12% | −2,61 | 35,4% | +2,2% |
-| Premier League | 78 | −2,82% | −3,88 | 33,3% | +4,1% |
-| Ligue 1 | 57 | −3,15% | −2,68 | 33,3% | +9,2% |
-| Primeira Liga | 67 | −5,77% | −6,72 | 17,9% | −4,2% |
+| Bundesliga | 135 | −1,46% | −2,08 | 38,5% | +8,1% |
+| Eredivisie | 146 | −1,64% | −1,76 | 37,0% | +4,1% |
+| Premier League | 236 | −2,24% | −4,68 | 31,4% | +2,2% |
+| Serie A | 312 | −2,28% | −5,83 | 29,2% | −0,5% |
+| La Liga | 266 | −2,49% | −5,37 | 32,0% | +7,7% |
+| Ligue 1 | 213 | −4,03% | −7,32 | 25,4% | +10,4% |
+| Primeira Liga | 181 | −4,98% | −8,47 | 19,9% | −7,0% |
 
 ## Per edge die het model gaf
 
@@ -42,28 +54,38 @@ Werkt de selectie, dan moet de CLV stijgen naarmate het model meer edge ziet.
 
 | model-edge | bets | CLV gem. | CLV t | beter dan close | ROI |
 |---|---:|---:|---:|---:|---:|
-| < 0% | 5 | −0,39% | −0,16 | 40,0% | +181,5% |
-| 0–5% | 11 | +1,57% | 0,64 | 45,5% | +55,6% |
-| 5–10% | 63 | −3,65% | −3,94 | 27,0% | −0,6% |
-| 10–15% | 72 | −1,08% | −0,99 | 40,3% | +3,7% |
-| 15–25% | 141 | −3,66% | −6,56 | 28,4% | +6,3% |
-| > 25% | 184 | −0,71% | −0,85 | 43,5% | +6,4% |
+| < 0% | 25 | −1,83% | −1,07 | 32,0% | −30,1% |
+| 0–5% | 59 | −4,40% | −4,77 | 20,3% | +10,7% |
+| 5–10% | 273 | −3,43% | −8,29 | 23,4% | +3,0% |
+| 10–15% | 281 | −2,97% | −7,18 | 26,3% | +9,4% |
+| 15–25% | 420 | −3,30% | −9,10 | 28,6% | +1,8% |
+| > 25% | 430 | −1,48% | −3,11 | 39,1% | +1,4% |
+
+## Per maand
+
+| maand | bets | CLV gem. | CLV t | beter dan close | ROI |
+|---|---:|---:|---:|---:|---:|
+| april | 321 | −4,45% | −12,94 | 17,4% | −0,6% |
+| mei | 334 | −3,14% | −8,05 | 24,0% | +4,5% |
+| augustus | 166 | −2,41% | −3,84 | 41,0% | +7,3% |
+| september | 249 | −1,32% | −2,01 | 34,9% | +5,0% |
+| oktober | 235 | −2,10% | −4,07 | 34,9% | −0,7% |
+| november (t/m 23e) | 184 | −2,17% | −3,38 | 39,7% | +9,6% |
 
 ## Conclusies
 
-1. **Positieve ROI, negatieve CLV.** Over deze periode was het rendement positief (+7,7%), maar de
-   genomen odds lagen gemiddeld 2% onder de closing line, en dat is statistisch overtuigend (t = −4,7).
-   Over honderden bets voorspelt de CLV het verwachte rendement veel betrouwbaarder dan de
-   gerealiseerde ROI. De conclusie is daarom dat de winst grotendeels toeval is, geen structurele voorsprong op de markt.
+1. **Positieve ROI, negatieve CLV.** Het rendement was positief (+3,2%), maar de genomen odds lagen gemiddeld
+   2,75% onder de closing line, en dat is statistisch overtuigend (t = −13,2). Over 1.500 bets voorspelt de CLV
+   het verwachte rendement veel betrouwbaarder dan de gerealiseerde ROI. De winst is dus grotendeels toeval,
+   geen structurele voorsprong op de markt.
 2. **Een hoge edge volgens het model is geen voorsprong op de markt.** De CLV stijgt niet mee met de edge die
-   het model ziet. Een hoge "value" volgens het model betekent hier vooral dat het model afwijkt van
-   de markt, niet dat de markt ernaast zit.
-3. **Waar het model wel standhoudt:** Over 2.5 zit precies op de closing line, en in de Bundesliga, La Liga en
-   Eredivisie is de CLV ongeveer neutraal. Under 2.5 en de Primeira Liga zijn duidelijk het zwakst:
-   daar wordt de markt structureel beter ingeschat dan door het model.
-4. **Datakwaliteit:** 228 bets konden niet automatisch gekoppeld worden, omdat de wedstrijdnaam in de
-   administratie niet eenduidig te lezen was. Met een vaste notatie of wedstrijd-ID's kan bijna
-   alles gekoppeld worden.
+   het model ziet; een hoge "value" betekent hier vooral dat het model afwijkt van de markt.
+3. **Waar het model het best standhoudt:** Over 2.5 en uit-overwinningen zitten het dichtst bij de markt, net als
+   de Bundesliga en Eredivisie (Eredivisie niet significant van 0 te onderscheiden). Thuis, Under 2.5 en de
+   Primeira Liga zijn het zwakst: daar prijst de markt structureel scherper dan het model.
+4. **Verbetering in de tijd.** De CLV ging van −4,5% in april naar ongeveer −1,3% tot −2,2% vanaf augustus, en
+   het aandeel bets dat de closing odd versloeg steeg van 17% naar 35–41%. De selectie werd scherper, maar
+   kwam nog niet boven de markt uit.
 
 Vervolgstappen: de backtest ([`backtest.md`](backtest.md)) laat zien dat het model alleen, ook gemengd met de
 marktkans, de closing line niet verslaat. Een voorsprong vraagt informatie die de markt later verwerkt

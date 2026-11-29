@@ -19,7 +19,7 @@ de modelkern, de backtest en de evaluatie van de live-resultaten.
 | `fmm/config.py` | parameters: thuisvoordeel en Dixon-Coles-ρ per competitie, shrinkage |
 | `backtest.py` | speelt seizoenen wedstrijd voor wedstrijd na, met alleen informatie van vóór de speeldag |
 | `clv_analysis.py` | koppelt echte bets aan de Pinnacle closing odds en meet CLV per markt, competitie en edge |
-| `results/live_clv.md` | uitkomsten van de live-periode (april – oktober 2026) |
+| `results/live_clv.md` | uitkomsten van de live-periode (april – november 2026) |
 | `tests/` | unit tests voor de modelkern |
 | `docs/` | resultatenpagina (GitHub Pages) |
 
@@ -67,10 +67,11 @@ De code is niet openbaar, omdat hij live endpoints van bookmakers aanspreekt.
 
 ## Resultaten
 
-**Live (816 bets, april – oktober 2026):** zie [`results/live_clv.md`](results/live_clv.md).
-Kort: de ROI was positief (+7,7%), maar de gemiddelde CLV was −2,0% (t = −4,7). De positieve ROI is
-dus vooral toeval, geen structurele voorsprong op de markt. Over 2.5 en de Bundesliga, La Liga en Eredivisie zaten
-rond de closing line; Under 2.5 en de Primeira Liga waren duidelijk het zwakst.
+**Live (1.752 gespeelde bets, april – november 2026, 1.489 met closing odd):** zie
+[`results/live_clv.md`](results/live_clv.md). Kort: de ROI was positief (+3,2%), maar de gemiddelde CLV was
+−2,75% (t = −13,2). De positieve ROI is dus vooral toeval, geen structurele voorsprong op de markt. Over 2.5,
+de Bundesliga en de Eredivisie zaten het dichtst bij de closing line; Thuis, Under 2.5 en de Primeira Liga
+waren het zwakst. De CLV verbeterde van −4,5% in april naar rond −2% vanaf augustus.
 
 ### Extra test: backtest van het model zonder handmatige selectie
 
@@ -80,14 +81,14 @@ met alleen informatie van vóór elke speeldag en zonder handmatige context. Zie
 
 | | backtest (model alleen) | live (eigen selectie) |
 |---|---:|---:|
-| bets | 28.807 | 816 |
-| CLV gemiddeld | −4,7% | −2,0% |
-| ROI (vaste inzet) | −6,5% | +7,7% |
+| bets | 28.807 | 1.752 |
+| CLV gemiddeld | −4,7% | −2,75% |
+| ROI (vaste inzet) | −6,5% | +3,2% |
 
 Het model alleen verslaat de markt niet: de log-loss op 17.432 duels is 1,021 tegen 0,959 voor de
 Pinnacle closing line, en ook een 50/50-mix van model en markt is niet beter dan de markt alleen.
 De CLV van −4,7% komt grotendeels overeen met de marge van de gebruikte bookmaker-odds (vooral Bet365).
-De live-bets scoren bijna 3 procentpunt beter, waarschijnlijk door eigen selectie en timing,
+De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen selectie en timing,
 maar ook dat is nog geen voorsprong op de markt.
 
 ## Gebruik

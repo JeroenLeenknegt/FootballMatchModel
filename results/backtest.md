@@ -50,6 +50,6 @@ context. Het volledige rapport staat in `backtest_1xbet_ev5_rapport.txt`.
    Het model kiest dus ongeveer willekeurig ten opzichte van de markt en betaalt die marge.
 3. **Hogere model-EV geeft geen hogere CLV.** Gemiddeld ziet het model 20% EV bij de gekozen bets; dat is
    onrealistisch hoog en betekent vooral dat het model te zeker is waar het van de markt afwijkt.
-4. **Live doet het beter dan het model alleen** (CLV −2,0% tegen −4,7%), waarschijnlijk door eigen selectie
+4. **Live doet het beter dan het model alleen** (CLV −2,75% tegen −4,7%), waarschijnlijk door eigen selectie
    en timing (de backtest neemt elke bet die aan de regels voldoet). Een echte voorsprong vraagt informatie die de markt mist
    (opstellingen, blessures, timing), niet alleen uitslagen.
