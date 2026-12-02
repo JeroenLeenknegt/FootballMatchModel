@@ -87,6 +87,15 @@ Werkt de selectie, dan moet de CLV stijgen naarmate het model meer edge ziet.
    het aandeel bets dat de closing odd versloeg steeg van 17% naar 35–41%. De selectie werd scherper, maar
    kwam nog niet boven de markt uit.
 
+Kanttekeningen:
+
+- **Early payout.** Veel bets zijn gezet tegen odds met early payout. Die liggen structureel iets lager dan
+  dezelfde markt zonder die functie, terwijl de Pinnacle closing odd geen early payout bevat. De CLV hierboven is
+  daardoor iets onderschat; hoeveel is niet gemeten.
+- **Timing.** De bets worden op een vast moment gezet, soms dagen vooraf en vóór tussenliggende Europese, beker-
+  of interlandwedstrijden. Het model corrigeert voor afwezigheid en vermoeidheid, maar de closing line bevat
+  nieuws dat op dat moment nog niet bekend was. Een deel van de negatieve CLV komt daar waarschijnlijk vandaan.
+
 Vervolgstappen: de backtest ([`backtest.md`](backtest.md)) laat zien dat het model alleen, ook gemengd met de
 marktkans, de closing line niet verslaat. Een voorsprong vraagt informatie die de markt later verwerkt
 (opstellingen, blessures, timing), en alleen spelen in markten waar de CLV over een langere periode ≥ 0 blijft.

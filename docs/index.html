@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FootballMatchModel · Jeroen Leenknegt</title>
-<meta name="description" content="Dixon-Coles-voetbalmodel met priors, getoetst tegen de Pinnacle closing line: CLV-analyse van 1.752 live bets en een backtest over zeven seizoenen.">
+<meta name="description" content="Dixon-Coles-voetbalmodel met priors, getoetst tegen de Pinnacle closing line: CLV-analyse van 1.752 live bets en een backtest over seizoen 2019/20 t/m 2026/27.">
 <style>
   :root {
     --page: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink-2: #666666;
@@ -153,9 +153,9 @@
       <div id="c-ll"></div>
     </div>
     <p class="cnote"><b>Wat dit laat zien:</b> het model alleen verslaat de markt niet, in geen enkel seizoen, competitie of markt.
-      Zelfs een 50/50-mix van model en markt voorspelt slechter dan de closing line. De −4,7% CLV komt grotendeels overeen met
-      de marge in de gebruikte odds (vooral Bet365). De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen
-      selectie en timing; ook dat is nog geen voorsprong.
+      Zelfs een 50/50-mix van model en markt voorspelt slechter dan de closing line. De −4,73% CLV komt grotendeels overeen met
+      de marge in de gebruikte odds (1xBet, aangevuld met Bet365). De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen
+      selectie en handmatige context; ook dat is nog geen voorsprong.
       <a href="https://github.com/JeroenLeenknegt/FootballMatchModel/blob/main/results/backtest.md">Volledige backtest-resultaten</a></p>
   </div>
 
@@ -205,6 +205,12 @@
       <li><b>Datakwaliteit</b>Bij 656 bets was alleen de bet genoteerd (bijvoorbeeld "Rayo V Win"), zonder wedstrijd.
         Door te koppelen op datum + teamnaam, inclusief afkortingen en een controle op dubbelzinnige namen, heeft nu
         elke bet een closing odd of een geldige reden waarom die er niet is.</li>
+      <li><b>Kanttekeningen bij de CLV</b>Veel bets zijn gezet tegen odds met early payout. Die liggen structureel iets
+        lager dan dezelfde markt zonder die functie, terwijl de Pinnacle closing odd geen early payout bevat; de CLV is
+        daardoor iets onderschat (hoeveel heb ik niet gemeten). Daarnaast zet ik bets op een vast moment, soms dagen
+        vooraf en vóór tussenliggende Europese, beker- of interlandwedstrijden. Het model corrigeert voor afwezigheid
+        en vermoeidheid, maar de closing line bevat nieuws dat ik op dat moment nog niet had. Een deel van de
+        negatieve CLV komt daar waarschijnlijk vandaan.</li>
     </ol>
   </div>
 

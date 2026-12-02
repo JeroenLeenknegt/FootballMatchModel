@@ -82,13 +82,13 @@ met alleen informatie van vóór elke speeldag en zonder handmatige context. Zie
 | | backtest (model alleen) | live (eigen selectie) |
 |---|---:|---:|
 | bets | 28.807 | 1.752 |
-| CLV gemiddeld | −4,7% | −2,75% |
+| CLV gemiddeld | −4,73% | −2,75% |
 | ROI (vaste inzet) | −6,5% | +3,2% |
 
 Het model alleen verslaat de markt niet: de log-loss op 17.432 duels is 1,021 tegen 0,959 voor de
 Pinnacle closing line, en ook een 50/50-mix van model en markt is niet beter dan de markt alleen.
-De CLV van −4,7% komt grotendeels overeen met de marge van de gebruikte bookmaker-odds (vooral Bet365).
-De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen selectie en timing,
+De CLV van −4,73% komt grotendeels overeen met de marge van de gebruikte bookmaker-odds (1xBet, aangevuld met Bet365).
+De live-bets scoren ongeveer 2 procentpunt beter, waarschijnlijk door eigen selectie en handmatige context,
 maar ook dat is nog geen voorsprong op de markt.
 
 ## Gebruik
@@ -109,6 +109,12 @@ Pinnacle closing odds). Bestanden worden lokaal in `data/` opgeslagen en niet in
 
 - football-data.co.uk heeft alleen closing odds voor 1X2 en Over/Under 2.5; andere lijnen tellen mee
   voor de ROI maar niet voor de CLV.
+- Veel live bets zijn gezet tegen odds met early payout. Die liggen structureel iets lager dan dezelfde
+  markt zonder die functie, terwijl de Pinnacle closing odd geen early payout bevat. De live-CLV is
+  daardoor iets onderschat; hoeveel is niet gemeten.
+- Live bets worden op een vast moment gezet, soms dagen vooraf en vóór tussenliggende Europese, beker- of
+  interlandwedstrijden. Het model corrigeert voor afwezigheid en vermoeidheid, maar de closing line bevat
+  nieuws dat op dat moment nog niet bekend was. Een deel van de negatieve CLV komt daar waarschijnlijk vandaan.
 - De backtest test het basismodel. Handmatige context in de live-versie (blessures, belang,
   vermoeidheid) zit er niet in.
 - De modelparameters (thuisvoordeel, ρ, gewichten) zijn vaste waarden per competitie en worden nog

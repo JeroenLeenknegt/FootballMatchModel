@@ -46,10 +46,10 @@ context. Het volledige rapport staat in `backtest_1xbet_ev5_rapport.txt`.
 1. **Het basismodel verslaat de markt niet.** Dat is consistent in elk seizoen, elke competitie en elke
    markt, dus geen pech. Een standaard Poisson/Dixon-Coles-model op uitslagen alleen haalt de
    scherpste markt niet in; dat bevestigt deze test.
-2. **De negatieve CLV is grotendeels marge.** De vergelijkings-odds (vooral Bet365) bevatten zo'n 5% marge.
+2. **De negatieve CLV is grotendeels marge.** De instap-odds (1xBet, aangevuld met Bet365) bevatten zo'n 5% marge.
    Het model kiest dus ongeveer willekeurig ten opzichte van de markt en betaalt die marge.
 3. **Hogere model-EV geeft geen hogere CLV.** Gemiddeld ziet het model 20% EV bij de gekozen bets; dat is
    onrealistisch hoog en betekent vooral dat het model te zeker is waar het van de markt afwijkt.
-4. **Live doet het beter dan het model alleen** (CLV −2,75% tegen −4,7%), waarschijnlijk door eigen selectie
-   en timing (de backtest neemt elke bet die aan de regels voldoet). Een echte voorsprong vraagt informatie die de markt mist
+4. **Live doet het beter dan het model alleen** (CLV −2,75% tegen −4,73%), waarschijnlijk door eigen selectie
+   en handmatige context (de backtest neemt elke bet die aan de regels voldoet). Een echte voorsprong vraagt informatie die de markt mist
    (opstellingen, blessures, timing), niet alleen uitslagen.
